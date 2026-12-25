@@ -24,7 +24,9 @@ Un champ image vide affiche l'image de l'ancien site, dans `public/images/`.
 
 ## Mise en ligne
 
-Cloudflare Workers, offre gratuite. `wrangler.jsonc` n'envoie que les fichiers générés, sans code côté serveur. Réglages du build relié à GitHub : commande de build `npm run generate`, commande de déploiement `npx wrangler deploy`, branche `main`.
+Cloudflare Workers, offre gratuite. `wrangler.jsonc` n'envoie que les fichiers générés, sans code côté serveur. Réglages du build relié à GitHub : branche `deploy-production`, commande de build `npm run generate`, commande de déploiement `npx wrangler deploy`.
+
+Le travail se fait sur `main`. Pour mettre en ligne, fusionner `main` dans `deploy-production` avec une pull request.
 
 ## Où trouver quoi
 
