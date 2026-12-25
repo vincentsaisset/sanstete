@@ -1,0 +1,6 @@
+{
+  "repositoryName": "sanstete",
+  "routes": [
+    { "type": "home", "path": "/" }
+  ]
+}

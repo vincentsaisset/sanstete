@@ -1,0 +1,296 @@
+{
+  "format": "page",
+  "id": "home",
+  "label": "Accueil",
+  "repeatable": false,
+  "status": true,
+  "json": {
+    "1. Ouvrir la voie": {
+      "intro_title": {
+        "type": "Text",
+        "config": {
+          "label": "Grand titre en fond",
+          "placeholder": "Défile derrière la section"
+        }
+      },
+      "intro_label": {
+        "type": "Text",
+        "config": {
+          "label": "Libellé à gauche de l'écran"
+        }
+      },
+      "intro_text": {
+        "type": "StructuredText",
+        "config": {
+          "label": "Texte",
+          "multi": "paragraph,strong,em,hyperlink",
+          "allowTargetBlank": true
+        }
+      },
+      "intro_background": {
+        "type": "Image",
+        "config": {
+          "label": "Photo de fond",
+          "constraint": {},
+          "thumbnails": []
+        }
+      },
+      "intro_window_front": {
+        "type": "Image",
+        "config": {
+          "label": "Fenêtre qui traverse l'écran (PNG transparent)",
+          "constraint": {},
+          "thumbnails": []
+        }
+      },
+      "intro_window_back": {
+        "type": "Image",
+        "config": {
+          "label": "Fenêtre d'arrivée",
+          "constraint": {},
+          "thumbnails": []
+        }
+      },
+      "intro_window_left": {
+        "type": "Image",
+        "config": {
+          "label": "Fenêtres de gauche",
+          "constraint": {},
+          "thumbnails": []
+        }
+      },
+      "intro_window_right": {
+        "type": "Image",
+        "config": {
+          "label": "Fenêtre de droite",
+          "constraint": {},
+          "thumbnails": []
+        }
+      }
+    },
+    "2. Chiffres": {
+      "success_title": {
+        "type": "Text",
+        "config": {
+          "label": "Grand titre en fond",
+          "placeholder": "Défile derrière la section"
+        }
+      },
+      "success_label": {
+        "type": "Text",
+        "config": {
+          "label": "Libellé à gauche de l'écran"
+        }
+      },
+      "success_text": {
+        "type": "StructuredText",
+        "config": {
+          "label": "Texte",
+          "multi": "paragraph,strong,em,hyperlink",
+          "allowTargetBlank": true
+        }
+      },
+      "figures": {
+        "type": "Group",
+        "config": {
+          "label": "Chiffres",
+          "repeat": true,
+          "fields": {
+            "value": {
+              "type": "Text",
+              "config": {
+                "label": "Chiffre",
+                "placeholder": "6"
+              }
+            },
+            "line_1": {
+              "type": "Text",
+              "config": {
+                "label": "Première ligne"
+              }
+            },
+            "line_2": {
+              "type": "Text",
+              "config": {
+                "label": "Deuxième ligne"
+              }
+            }
+          }
+        }
+      }
+    },
+    "3. Notre rôle": {
+      "role_title": {
+        "type": "Text",
+        "config": {
+          "label": "Grand titre en fond",
+          "placeholder": "Défile derrière la section"
+        }
+      },
+      "role_label": {
+        "type": "Text",
+        "config": {
+          "label": "Libellé à gauche de l'écran"
+        }
+      },
+      "role_items": {
+        "type": "Group",
+        "config": {
+          "label": "Métiers",
+          "repeat": true,
+          "fields": {
+            "title": {
+              "type": "Text",
+              "config": {
+                "label": "Titre"
+              }
+            },
+            "text": {
+              "type": "Text",
+              "config": {
+                "label": "Texte"
+              }
+            }
+          }
+        }
+      },
+      "role_background": {
+        "type": "Image",
+        "config": {
+          "label": "Photo de fond",
+          "constraint": {},
+          "thumbnails": []
+        }
+      },
+      "role_window_front": {
+        "type": "Image",
+        "config": {
+          "label": "Fenêtre qui traverse l'écran (PNG transparent)",
+          "constraint": {},
+          "thumbnails": []
+        }
+      },
+      "role_window_back": {
+        "type": "Image",
+        "config": {
+          "label": "Fenêtre d'arrivée",
+          "constraint": {},
+          "thumbnails": []
+        }
+      },
+      "role_window": {
+        "type": "Image",
+        "config": {
+          "label": "Autres fenêtres",
+          "constraint": {},
+          "thumbnails": []
+        }
+      }
+    },
+    "4. Projets": {
+      "projects_title": {
+        "type": "Text",
+        "config": {
+          "label": "Grand titre en fond",
+          "placeholder": "Défile derrière la section"
+        }
+      },
+      "projects_label": {
+        "type": "Text",
+        "config": {
+          "label": "Libellé à gauche de l'écran"
+        }
+      },
+      "projects_text": {
+        "type": "StructuredText",
+        "config": {
+          "label": "Texte",
+          "multi": "paragraph,strong,em,hyperlink",
+          "allowTargetBlank": true
+        }
+      },
+      "projects": {
+        "type": "Group",
+        "config": {
+          "label": "Projets, dans l'ordre d'affichage",
+          "repeat": true,
+          "fields": {
+            "line_1": {
+              "type": "Text",
+              "config": {
+                "label": "Nom, première ligne"
+              }
+            },
+            "line_2": {
+              "type": "Text",
+              "config": {
+                "label": "Nom, deuxième ligne"
+              }
+            },
+            "link": {
+              "type": "Link",
+              "config": {
+                "label": "Lien",
+                "select": "web",
+                "allowTargetBlank": true
+              }
+            },
+            "tags": {
+              "type": "Text",
+              "config": {
+                "label": "Mots-clés, séparés par des virgules",
+                "placeholder": "Film, Netflix, Kickstarter"
+              }
+            }
+          }
+        }
+      }
+    },
+    "5. Contact": {
+      "contact_title": {
+        "type": "Text",
+        "config": {
+          "label": "Grand titre en fond"
+        }
+      },
+      "contact_heading_1": {
+        "type": "Text",
+        "config": {
+          "label": "Accroche, première ligne"
+        }
+      },
+      "contact_heading_2": {
+        "type": "Text",
+        "config": {
+          "label": "Accroche, deuxième ligne"
+        }
+      }
+    },
+    "SEO": {
+      "meta_title": {
+        "type": "Text",
+        "config": {
+          "label": "Titre (SEO)",
+          "placeholder": "Aussi affiché, en défilement, dans l'onglet"
+        }
+      },
+      "meta_description": {
+        "type": "Text",
+        "config": {
+          "label": "Description (SEO)"
+        }
+      },
+      "meta_image": {
+        "type": "Image",
+        "config": {
+          "label": "Image de partage",
+          "constraint": {
+            "width": 1200,
+            "height": 630
+          },
+          "thumbnails": []
+        }
+      }
+    }
+  }
+}

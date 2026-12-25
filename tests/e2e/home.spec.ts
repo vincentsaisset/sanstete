@@ -1,0 +1,63 @@
+import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
+
+/** L'intro se termine en quelques secondes et libère le défilement */
+async function open (page: Page) {
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.goto('/')
+  await expect(page.locator('html')).not.toHaveClass(/is-intro/, { timeout: 15_000 })
+  return errors
+}
+
+const scrollTo = (page: Page, ratio: number) =>
+  page.evaluate(ratio => window.scrollTo(0, (document.documentElement.scrollHeight - window.innerHeight) * ratio), ratio)
+
+test('la page défile du logo au contact', async ({ page }) => {
+  const errors = await open(page)
+  await expect(page.locator('.hero')).toHaveCSS('opacity', '1')
+  await expect(page.locator('.pagination').first()).not.toHaveClass(/is-visible/)
+
+  await scrollTo(page, 0.2)
+  await expect(page.locator('.pagination').first()).toHaveClass(/is-visible/)
+  await expect(page.locator('.photo--intro')).toBeInViewport()
+
+  await scrollTo(page, 1)
+  await expect(page.getByRole('heading', { name: /Vous voulez nous/ })).toBeInViewport()
+  await expect(page.getByRole('link', { name: 'hello@sanstete.com' })).toHaveAttribute('href', 'mailto:hello@sanstete.com')
+  expect(errors).toEqual([])
+})
+
+test('la molette fait avancer le parcours', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'pas de molette')
+  await open(page)
+  await page.mouse.move(700, 400)
+  await page.mouse.wheel(0, 900)
+  await expect(page.locator('.photo--intro')).toBeInViewport()
+})
+
+test('au clavier, chaque projet est amené à l’écran', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'pas de clavier')
+  await open(page)
+  const links = page.locator('.project a')
+  for (let i = 0; i < await links.count(); i++) {
+    await page.keyboard.press('Tab')
+    await expect(links.nth(i)).toBeFocused()
+    // Le projet affiché est le seul à recevoir les clics
+    await expect(links.nth(i)).toHaveCSS('pointer-events', 'auto')
+  }
+  await page.keyboard.press('Tab')
+  await expect(page.locator('.contact__link a')).toBeInViewport()
+})
+
+test('changer la taille de la fenêtre garde la position', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'fenêtre fixe')
+  const errors = await open(page)
+  await scrollTo(page, 1)
+  await expect(page.locator('.contact__title')).toBeInViewport()
+  await page.setViewportSize({ width: 600, height: 900 })
+  await expect(page.locator('.contact__title')).toBeInViewport()
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await expect(page.locator('.contact__title')).toBeInViewport()
+  expect(errors).toEqual([])
+})

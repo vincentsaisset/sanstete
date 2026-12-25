@@ -1,0 +1,31 @@
+{
+  "format": "custom",
+  "id": "settings",
+  "label": "Réglages",
+  "repeatable": false,
+  "status": true,
+  "json": {
+    "Site": {
+      "site_name": {
+        "type": "Text",
+        "config": {
+          "label": "Nom du site"
+        }
+      },
+      "email": {
+        "type": "Text",
+        "config": {
+          "label": "E-mail de contact"
+        }
+      },
+      "linkedin": {
+        "type": "Link",
+        "config": {
+          "label": "LinkedIn",
+          "select": "web",
+          "allowTargetBlank": true
+        }
+      }
+    }
+  }
+}
