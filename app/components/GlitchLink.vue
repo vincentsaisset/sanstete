@@ -21,7 +21,8 @@ function createTimeline () {
       tl.fromTo(fx.firstElementChild, from, { duration: 0.1, ...to }, at)
       tl.set(fx, { opacity: 0 }, at + 0.3)
     }
-    const start = i * 0.1
+    // Pas à 0 : au retour à 0, GSAP laisserait affiché un calque dont le `set` est à cet instant
+    const start = 0.01 + i * 0.1
     flash(first!, start, 'inset(0% 0px 35% -5px)', 'inset(0% 0px 55% -5px)', { x: -5, y: 0 }, { x: 0, y: 1 })
     flash(second!, start + 0.4, 'inset(65% -20px 25% 0px)', 'inset(65% -20px 0% 0px)', { x: 10, y: 0 }, { x: 5, y: 0 })
     flash(third!, start + 0.8, 'inset(70% 0px 30% -10px)', 'inset(45% 0px 35% -10px)', { x: -5, y: -1 }, { x: 0, y: -1, duration: 0.2 })
