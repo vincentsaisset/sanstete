@@ -26,7 +26,7 @@ Un champ image vide affiche l'image de l'ancien site, dans `public/images/`.
 
 Cloudflare Pages publie la branche `deploy-production` à chaque mise à jour. Le travail se fait sur `main`.
 
-Pour mettre en ligne, ouvrir une pull request de `main` vers `deploy-production`, puis la fusionner avec « Create a merge commit ». Un squash ou un rebase ferait diverger les deux branches.
+Les push directs sur `deploy-production` sont interdits. Pour mettre en ligne, ouvrir une pull request de `main` vers `deploy-production`, puis la fusionner avec « Create a merge commit ». Un squash ou un rebase ferait diverger les deux branches.
 
 | Réglage | Valeur |
 |---|---|
