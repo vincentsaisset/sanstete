@@ -61,3 +61,18 @@ test('changer la taille de la fenêtre garde la position', async ({ page, isMobi
   await expect(page.locator('.contact__title')).toBeInViewport()
   expect(errors).toEqual([])
 })
+
+test('le glitch d’un lien disparaît quand la souris le quitte', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'pas de survol')
+  await open(page)
+  await scrollTo(page, 1)
+  const link = page.locator('.contact__link a')
+  await expect(link).toBeInViewport()
+  const visible = () => link.locator('.glitch__fx').evaluateAll(layers => layers.filter(layer => getComputedStyle(layer).opacity !== '0').length)
+  await link.hover()
+  await expect.poll(visible, { intervals: [20] }).toBeGreaterThan(0)
+  await page.mouse.move(5, 5)
+  // Laisse passer plusieurs images : le calque ne doit pas rester figé
+  await page.waitForTimeout(300)
+  expect(await visible()).toBe(0)
+})
