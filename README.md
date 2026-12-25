@@ -24,9 +24,18 @@ Un champ image vide affiche l'image de l'ancien site, dans `public/images/`.
 
 ## Mise en ligne
 
-Cloudflare Workers, offre gratuite. `wrangler.jsonc` n'envoie que les fichiers générés, sans code côté serveur. Réglages du build relié à GitHub : branche `deploy-production`, commande de build `npm run generate`, commande de déploiement `npx wrangler deploy`.
+Cloudflare Pages publie la branche `deploy-production` à chaque mise à jour. Le travail se fait sur `main`.
 
-Le travail se fait sur `main`. Pour mettre en ligne, fusionner `main` dans `deploy-production` avec une pull request.
+Pour mettre en ligne, ouvrir une pull request de `main` vers `deploy-production`, puis la fusionner avec « Create a merge commit ». Un squash ou un rebase ferait diverger les deux branches.
+
+| Réglage | Valeur |
+|---|---|
+| Framework preset | None |
+| Build command | `npm run generate` |
+| Build output directory | `dist` |
+| Version de Node | lue dans `.node-version` |
+
+Cloudflare est détecté pendant le build, qui écrit alors dans `dist` et génère `_redirects` et `_headers` en plus du site.
 
 ## Où trouver quoi
 
