@@ -16,14 +16,11 @@ npm run test:e2e   # teste le site généré
 
 ## Contenus
 
-`NUXT_PUBLIC_CONTENT_SOURCE` choisit leur source :
+Ils viennent du dépôt Prismic `sans-tete`, au moment de la génération : après une publication, relancer `npm run generate`.
 
-| Valeur | Source |
-|---|---|
-| `local` (par défaut) | `app/content/local.ts`, contenus repris de l'ancien site |
-| `prismic` | contenus publiés dans le dépôt de `prismic.config.json` |
+Les modèles sont dans `customtypes/` : `home` pour l'accueil, `settings` pour le nom du site, l'e-mail et LinkedIn. Après une modification, `npx prismic gen types` met à jour `prismicio-types.d.ts` et `npx prismic push` envoie les modèles.
 
-Les modèles sont dans `customtypes/` : `home` pour l'accueil, `settings` pour le nom du site, l'e-mail et LinkedIn. Après une modification, `npx prismic gen types` met à jour `prismicio-types.d.ts`.
+Un champ image vide affiche l'image de l'ancien site, dans `public/images/`.
 
 ## Où trouver quoi
 

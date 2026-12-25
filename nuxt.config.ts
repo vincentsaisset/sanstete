@@ -20,12 +20,6 @@ export default defineNuxtConfig({
     },
   },
   css: ['~/assets/css/main.css'],
-  runtimeConfig: {
-    public: {
-      // `local` : contenus de `app/content/local.ts`. `prismic` : contenus publiés du dépôt de `prismic.config.json`.
-      contentSource: 'local', // NUXT_PUBLIC_CONTENT_SOURCE
-    },
-  },
   compatibilityDate: '2026-12-01',
   nitro: { prerender: { crawlLinks: true, failOnError: true, routes: ['/'] } },
 })

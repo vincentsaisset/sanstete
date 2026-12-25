@@ -1,6 +1,9 @@
 {
-  "repositoryName": "sanstete",
+  "repositoryName": "sans-tete",
   "routes": [
-    { "type": "home", "path": "/" }
+    {
+      "type": "home",
+      "path": "/"
+    }
   ]
 }
