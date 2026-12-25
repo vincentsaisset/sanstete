@@ -22,6 +22,10 @@ Les modèles sont dans `customtypes/` : `home` pour l'accueil, `settings` pour l
 
 Un champ image vide affiche l'image de l'ancien site, dans `public/images/`.
 
+## Mise en ligne
+
+Cloudflare Workers, offre gratuite. `wrangler.jsonc` n'envoie que les fichiers générés, sans code côté serveur. Réglages du build relié à GitHub : commande de build `npm run generate`, commande de déploiement `npx wrangler deploy`, branche `main`.
+
 ## Où trouver quoi
 
 | Fichier | Rôle |

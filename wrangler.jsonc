@@ -1,0 +1,10 @@
+{
+  "$schema": "https://unpkg.com/wrangler@latest/config-schema.json",
+  "name": "sanstete",
+  "compatibility_date": "2026-12-01",
+  // Site statique : seuls les fichiers générés sont servis, sans code côté serveur
+  "assets": {
+    "directory": "./.output/public",
+    "not_found_handling": "404-page"
+  }
+}
