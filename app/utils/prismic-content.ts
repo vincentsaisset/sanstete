@@ -3,7 +3,7 @@ import type { Content, ImageField, RichTextField } from '@prismicio/client'
 import type { SiteContent } from '~/types/content'
 
 /** Sans image dans Prismic, celle de l'ancien site, gardée dans `public/images/` */
-const src = (field: ImageField, w: number, fallback: string) => asImageSrc(field, { w }) ?? `/images/${fallback}`
+const src = (field: ImageField, w: number, fallback: string) => asImageSrc(field, { w, fit: 'max' }) ?? `/images/${fallback}`
 /** L'espace avant `<br>` sépare les mots là où le retour à la ligne est masqué, sur mobile */
 const html = (field: RichTextField) => (asHTML(field) ?? '').replace(/<br\s*\/?>/g, ' <br>')
 const lines = (...fields: (string | null)[]) => fields.filter(line => !!line) as string[]
