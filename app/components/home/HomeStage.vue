@@ -117,6 +117,10 @@ onBeforeUnmount(() => {
   height: 100%;
 }
 
+.line {
+  display: block;
+}
+
 .word {
   position: relative;
   display: inline-block;

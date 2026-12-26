@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { SiteContent } from '~/types/content'
+import { createLineSpread } from '~/utils/line-spread'
 import { createWindowTrail } from '~/utils/window-trail'
 
 const { content } = defineProps<{ content: SiteContent['home']['role'] }>()
@@ -38,8 +39,10 @@ useFloatingImages((images) => {
 useStage(() => {
   let trackHeight = 0
   let slowHeight = 0
+  const spread = createLineSpread(slow.value!)
   return {
     resize (metrics) {
+      spread.resize(metrics.small)
       trackHeight = track.value!.offsetHeight
       slowHeight = slow.value!.offsetHeight
       windows?.resize(metrics)
@@ -56,7 +59,9 @@ useStage(() => {
         return
       }
       gsap.set(root.value, { y: 0 })
-      gsap.set(slow.value, { y: clamp01(start / trackHeight) * (-1.25 * height - slowHeight) })
+      const textY = clamp01(start / trackHeight) * (-1.25 * height - slowHeight)
+      gsap.set(slow.value, { y: textY })
+      spread.render(textY, height)
       photo.value!.slide(frame, (start + height) / height, (start + height - sectionHeight) / height)
       windows?.render(clamp01(start / sectionHeight))
     },

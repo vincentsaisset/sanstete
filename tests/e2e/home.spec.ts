@@ -85,3 +85,14 @@ test('la grande photo arrive en WebGL sans erreur', async ({ page }) => {
   await expect(photo).toBeInViewport()
   expect(errors).toEqual([])
 })
+
+test('les lignes des paragraphes se resserrent en montant', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'effet réservé au grand écran')
+  await open(page)
+  const last = page.locator('.intro .slow .line').last()
+  const offset = () => last.evaluate(line => new DOMMatrix(getComputedStyle(line).transform).m42)
+  expect(await offset()).toBeGreaterThan(50)
+  // Fin de la section : le texte est au-dessus du milieu de l'écran
+  await page.evaluate(() => window.scrollTo(0, window.innerHeight * 2.6))
+  await expect.poll(offset).toBe(0)
+})
