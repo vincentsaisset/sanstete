@@ -34,7 +34,7 @@ export interface StageFrame extends StageMetrics {
    * puis sort par le haut avant le contact. Le bord qui traverse l'écran penche selon la souris.
    */
   panel: { top: Edge, bottom: Edge }
-  /** Pente de ces bords et de ceux des photos : positive quand la souris est à droite, nulle sur mobile */
+  /** Pente de ces bords et de ceux des photos au centre de l'écran : positive quand la souris est à droite, nulle sur mobile */
   slope: number
   /** Photo affichée, qui découpe le grand titre */
   photo: { left: number, width: number, top: Edge, bottom: Edge } | null

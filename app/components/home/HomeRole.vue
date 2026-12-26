@@ -70,7 +70,7 @@ useStage(() => {
 </script>
 
 <template>
-  <HomePhoto ref="photo" class="photo--role" :src="content.background" />
+  <HomePhoto ref="photo" class="photo--role" :src="content.background" flip />
   <section ref="root" class="section role" data-section="role" :aria-label="content.label">
     <div ref="track" class="section__track">
       <div ref="slow" class="slow">
