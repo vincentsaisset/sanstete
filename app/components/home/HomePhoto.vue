@@ -8,7 +8,11 @@ import { createPhoto } from '~/utils/photo'
  * Grande photo de fond. Ses canaux rouge et bleu se recalent pendant qu'elle monte, jusqu'à ce que
  * son haut atteigne le centre de l'écran. Sans WebGL, l'image seule.
  */
-defineProps<{ src: string }>()
+const { src, flip = false } = defineProps<{
+  src: string
+  /** Penche les bords dans l'autre sens */
+  flip?: boolean
+}>()
 const root = useTemplateRef<HTMLElement>('root')
 const image = useTemplateRef<HTMLImageElement>('image')
 const canvas = useTemplateRef<HTMLCanvasElement>('canvas')
@@ -47,9 +51,9 @@ onBeforeUnmount(() => {
 function place (frame: StageFrame, y: number, top: Edge, bottom: Edge) {
   const { offsetLeft: left, offsetTop, offsetWidth: width, offsetHeight: height } = root.value!
   gsap.set(root.value, { y })
-  if (Math.min(...top) >= frame.height || Math.max(...bottom) <= 0) { return }
   const origin = offsetTop + y
   root.value!.style.clipPath = between([top[0] - origin, top[1] - origin], [bottom[0] - origin, bottom[1] - origin])
+  if (Math.min(...top) >= frame.height || Math.max(...bottom) <= 0) { return }
   // De 1 quand la photo entre par le bas, à 0 quand son haut est au centre
   const split = still ? 0 : clamp01(2 * y / frame.height - 1)
   if (ready.value) { photo!.draw(width, height, split * SPLIT) }
@@ -63,9 +67,10 @@ defineExpose({
    * suit la souris, l'image garde la même échelle.
    */
   slide (frame: StageFrame, enter: number, leave: number) {
-    const { height, slope } = frame
-    const { offsetTop, offsetWidth } = root.value!
-    const edge = (progress: number) => risingEdge(ease(clamp01(progress)), slope, offsetWidth, height, -offsetTop)
+    const { height } = frame
+    const slope = flip ? -frame.slope : frame.slope
+    const { offsetWidth } = root.value!
+    const edge = (progress: number) => risingEdge(ease(clamp01(progress)), slope, offsetWidth, height)
     const middle = ([left, right]: Edge) => (left + right) / 2
     if (leave > 0) {
       const bottom = edge(leave)

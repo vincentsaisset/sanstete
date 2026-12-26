@@ -31,10 +31,11 @@ export interface StageFrame extends StageMetrics {
   steps: number
   /**
    * Bords du panneau noir, en px, à gauche et à droite de l'écran. Il monte depuis le bas après le hero,
-   * puis sort par le haut avant le contact. Le bord qui traverse l'écran penche selon la souris.
+   * puis sort par le haut avant le contact. Le bord qui traverse l'écran penche selon la souris,
+   * dans l'autre sens à la sortie.
    */
   panel: { top: Edge, bottom: Edge }
-  /** Pente de ces bords et de ceux des photos : positive quand la souris est à droite, nulle sur mobile */
+  /** Pente de ces bords et de ceux des photos au centre de l'écran : positive quand la souris est à droite, nulle sur mobile */
   slope: number
   /** Photo affichée, qui découpe le grand titre */
   photo: { left: number, width: number, top: Edge, bottom: Edge } | null
@@ -117,7 +118,7 @@ export function createStage (root: Ref<HTMLElement | null>, spacer: Ref<HTMLElem
       steps,
       panel: {
         top: y < height ? risingEdge(y / height, slope, width, height) : [0, 0],
-        bottom: y > top.contact - height ? risingEdge(clamp01((y - top.contact + height) / height), slope, width, height) : [height, height],
+        bottom: y > top.contact - height ? risingEdge(clamp01((y - top.contact + height) / height), -slope, width, height) : [height, height],
       },
       slope,
       photo: null,
