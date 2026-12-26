@@ -6,7 +6,7 @@ import { clamp01, gsap } from '~/utils/gsap'
 type Box = [left: number, top: number, width: number, height: number]
 
 interface WindowTrailOptions {
-  /** Fenêtre d'arrivée du sillage */
+  /** Fenêtre qui reçoit l'image */
   back: string
   /** Image qui traverse l'écran en laissant un sillage */
   front: string
@@ -22,9 +22,13 @@ interface WindowTrailOptions {
 
 /** Copies posées entre l'entrée dans l'écran et l'arrivée, en plus de l'image de tête */
 const COPIES = 30
-/** Étapes, en part du progrès : l'image arrive à sa place, puis le sillage s'efface, puis tout sort par le haut */
+/**
+ * Étapes, en part du progrès. La fenêtre d'arrivée monte sans s'arrêter à partir de `RISE`. L'image arrive
+ * plus haut à `ARRIVED` et l'attend pendant que le sillage s'efface. Elles se rejoignent à `MET`, puis sortent ensemble.
+ */
+const RISE = 0.1
 const ARRIVED = 0.3
-const CLEARED = 0.5
+const MET = 0.5
 
 /** Fenêtres flottantes d'une section, animées par un progrès de 0 à 1. */
 export function createWindowTrail (images: FloatingImages, options: WindowTrailOptions) {
@@ -40,7 +44,6 @@ export function createWindowTrail (images: FloatingImages, options: WindowTrailO
   const place = (image: FloatingImage, [left, top, width, height]: Box, metrics: StageMetrics) => {
     const unit = metrics.width / 1680
     image.bounds = { left: left * unit, top: top * metrics.height / 960, width: width * unit, height: height * unit }
-    image.shift = 0
   }
 
   function resize (metrics: StageMetrics) {
@@ -51,7 +54,9 @@ export function createWindowTrail (images: FloatingImages, options: WindowTrailO
     others.forEach((image, i) => place(image, boxes.others[i]!, metrics))
     for (const image of [...copies, head]) { place(image, boxes.back, metrics) }
 
-    const to = { ...back.bounds }
+    const start = back.bounds.top + 0.2 * height
+    const end = -back.bounds.height - 0.05 * height
+    const to = { ...back.bounds, top: start + (end - start) * (MET - RISE) / (1 - RISE) }
     const from = options.from(to, metrics)
     // Part du trajet déjà faite quand l'image entre dans l'écran, par un côté ou par le haut
     const reach = (start: number, end: number, edge: number) => start === end ? 0 : clamp01((edge - start) / (end - start))
@@ -63,14 +68,14 @@ export function createWindowTrail (images: FloatingImages, options: WindowTrailO
       const path = entry + (1 - entry) * i / COPIES
       bounds.left = from.left + (to.left - from.left) * path
       bounds.top = from.top + (to.top - from.top) * path
-      return { from: ARRIVED * path, to: ARRIVED + (CLEARED - ARRIVED) * (i + 1) / COPIES }
+      return { from: ARRIVED * path, to: ARRIVED + (MET - ARRIVED) * (i + 1) / COPIES }
     })
 
     const tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } })
     tl.fromTo(head.bounds, from, { left: to.left, top: to.top, duration: ARRIVED }, 0)
-    tl.fromTo(back, { reveal: 0 }, { reveal: 1, duration: 0.2 }, 0.1)
-    tl.fromTo(back.bounds, { top: to.top + 120 * height / 960 }, { top: to.top, duration: 0.2 }, 0.1)
-    tl.fromTo([back, head, ...copies], { shift: 0 }, { shift: -height - to.height, duration: 1 - CLEARED }, CLEARED)
+    tl.fromTo(head.bounds, { top: to.top }, { top: end, duration: 1 - MET, immediateRender: false }, MET)
+    tl.fromTo(back, { reveal: 0 }, { reveal: 1, duration: 0.2 }, RISE)
+    tl.fromTo(back.bounds, { top: start }, { top: end, duration: 1 - RISE }, RISE)
     others.forEach((image, i) => {
       const start = 0.3 + i * 0.05
       const { top, height: imageHeight } = image.bounds

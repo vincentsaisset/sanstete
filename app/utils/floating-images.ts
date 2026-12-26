@@ -49,10 +49,9 @@ void main() {
 const FOV = 45
 const CAMERA_Z = 50
 
-/** Fenêtre flottante. `bounds` et `shift` sont en px d'écran, `reveal` va de 0 (masquée) à 1. */
+/** Fenêtre flottante. `bounds` est en px d'écran, `reveal` va de 0 (masquée) à 1. */
 export interface FloatingImage {
   bounds: { left: number, top: number, width: number, height: number }
-  shift: number
   reveal: number
 }
 
@@ -105,7 +104,7 @@ export function createFloatingImages (canvas: HTMLCanvasElement) {
   let drawn = false
 
   function create ({ src, z, rotateY = 0 }: FloatingImageOptions): FloatingImage {
-    const image: FloatingImage = { bounds: { left: 0, top: 0, width: 0, height: 0 }, shift: 0, reveal: 1 }
+    const image: FloatingImage = { bounds: { left: 0, top: 0, width: 0, height: 0 }, reveal: 1 }
     const mesh = new Mesh(gl, { geometry, program })
     const texture = load(src)
     mesh.position.z = z
@@ -134,19 +133,18 @@ export function createFloatingImages (canvas: HTMLCanvasElement) {
 
   function render () {
     let visible = false
-    for (const { image: { bounds, shift, reveal }, mesh, z } of items) {
-      const top = bounds.top + shift
+    for (const { image: { bounds, reveal }, mesh, z } of items) {
       // Marge d'une demi-fenêtre pour la perspective et l'ondulation
       mesh.visible = reveal > 0
         && bounds.left < width + bounds.width / 2 && bounds.left + bounds.width * 1.5 > 0
-        && top < height + bounds.height / 2 && top + bounds.height * 1.5 > 0
+        && bounds.top < height + bounds.height / 2 && bounds.top + bounds.height * 1.5 > 0
       if (!mesh.visible) { continue }
       visible = true
       const viewHeight = 2 * Math.tan(FOV * Math.PI / 360) * (CAMERA_Z - z)
       const viewWidth = viewHeight * width / height
       mesh.scale.set(viewWidth * bounds.width / width, viewHeight * bounds.height / height, 1)
       mesh.position.x = viewWidth * ((bounds.left + bounds.width / 2) / width - 0.5)
-      mesh.position.y = viewHeight * (0.5 - (top + bounds.height / 2) / height)
+      mesh.position.y = viewHeight * (0.5 - (bounds.top + bounds.height / 2) / height)
     }
     // Une dernière image vide efface les fenêtres sorties de l'écran
     if (visible || drawn) { renderer.render({ scene, camera, sort: false, frustumCull: false }) }
