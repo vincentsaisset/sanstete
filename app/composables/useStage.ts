@@ -1,5 +1,7 @@
 import type { InjectionKey, Ref } from 'vue'
 import { gsap, clamp01 } from '~/utils/gsap'
+import { risingEdge } from '~/utils/panel-clip'
+import type { Edge } from '~/utils/panel-clip'
 
 /**
  * Scène de l'accueil. Tout y est fixe : le défilement natif fait seulement avancer `y`,
@@ -20,8 +22,6 @@ export interface StageMetrics {
   max: number
 }
 
-export type Edge = [left: number, right: number]
-
 export interface StageFrame extends StageMetrics {
   /** Position lissée dans le parcours, en px */
   y: number
@@ -34,8 +34,10 @@ export interface StageFrame extends StageMetrics {
    * puis sort par le haut avant le contact. Le bord qui traverse l'écran penche selon la souris.
    */
   panel: { top: Edge, bottom: Edge }
+  /** Pente de ces bords et de ceux des photos : positive quand la souris est à droite, nulle sur mobile */
+  slope: number
   /** Photo affichée, qui découpe le grand titre */
-  photo: { left: number, top: number, width: number, height: number } | null
+  photo: { left: number, width: number, top: Edge, bottom: Edge } | null
 }
 
 interface StageLayer {
@@ -53,7 +55,7 @@ const stageKey: InjectionKey<Stage> = Symbol('stage')
 /** L'ancien site multipliait la molette et le doigt : un parcours raccourci d'autant garde le même rythme. */
 const SCROLL_SPEED = 2
 const EASE = 0.1
-/** Pente du bord du panneau noir quand la souris touche un côté de l'écran */
+/** Pente des bords du panneau noir et des photos quand la souris touche un côté de l'écran */
 const MAX_TILT = Math.tan(3 * Math.PI / 180)
 
 export function createStage (root: Ref<HTMLElement | null>, spacer: Ref<HTMLElement | null>) {
@@ -93,14 +95,6 @@ export function createStage (root: Ref<HTMLElement | null>, spacer: Ref<HTMLElem
     if (event.pointerType === 'mouse') { mouse = clamp01(event.clientX / window.innerWidth) * 2 - 1 }
   }
 
-  /** Bord qui monte du bas au haut de l'écran, relevé du côté de la souris. Il est entièrement dehors à 0 et à 1. */
-  function edge (progress: number, { width, height, small }: StageMetrics): Edge {
-    const rise = small || instant ? 0 : tilt * MAX_TILT * width / 2
-    const margin = Math.abs(rise)
-    const middle = height + margin - progress * (height + 2 * margin)
-    return [middle + rise, middle - rise]
-  }
-
   function render () {
     if (!metrics) { return }
     // Borné : au réveil du ticker, `deltaRatio` peut valoir plusieurs centaines
@@ -116,16 +110,18 @@ export function createStage (root: Ref<HTMLElement | null>, spacer: Ref<HTMLElem
 
     tilt += (mouse - tilt) * (1 - (1 - EASE) ** ratio)
 
-    const { height, top } = metrics
+    const { width, height, top } = metrics
+    const slope = metrics.small || instant ? 0 : tilt * MAX_TILT
     const frame: StageFrame = {
       ...metrics,
       y,
       speed: instant ? 0 : gsap.utils.clamp(-40, 40, (y - previous) / ratio) / 40,
       steps,
       panel: {
-        top: y < height ? edge(y / height, metrics) : [0, 0],
-        bottom: y > top.contact - height ? edge(clamp01((y - top.contact + height) / height), metrics) : [height, height],
+        top: y < height ? risingEdge(y / height, slope, width, height) : [0, 0],
+        bottom: y > top.contact - height ? risingEdge(clamp01((y - top.contact + height) / height), slope, width, height) : [height, height],
       },
+      slope,
       photo: null,
     }
     for (const layer of layers) { layer.render(frame) }

@@ -1,8 +1,19 @@
-import type { Edge, StageFrame } from '~/composables/useStage'
+import type { StageFrame } from '~/composables/useStage'
 
-/** Zone de l'écran entre deux bords, qui peuvent pencher */
-export const between = (top: Edge, bottom: Edge) =>
-  `polygon(0 ${top[0]}px, 100% ${top[1]}px, 100% ${bottom[1]}px, 0 ${bottom[0]}px)`
+/** Hauteur d'un bord à ses deux bouts, en px */
+export type Edge = [left: number, right: number]
+
+/** Bord de largeur `width` qui monte du bas au haut de l'écran. Même penché, il est entièrement dehors à 0 et à 1. */
+export function risingEdge (progress: number, slope: number, width: number, height: number): Edge {
+  const rise = slope * width / 2
+  const margin = Math.abs(rise)
+  const middle = height + margin - progress * (height + 2 * margin)
+  return [middle + rise, middle - rise]
+}
+
+/** Zone entre deux bords, sur toute la largeur ou entre deux abscisses */
+export const between = (top: Edge, bottom: Edge, left = '0px', right = '100%') =>
+  `polygon(${left} ${top[0]}px, ${right} ${top[1]}px, ${right} ${bottom[1]}px, ${left} ${bottom[0]}px)`
 
 /** Découpe la version claire d'un élément à l'intérieur du panneau noir, et sa version sombre à l'extérieur. */
 export function clipToPanel ([light, dark]: HTMLElement[], { panel: { top, bottom }, height }: StageFrame) {

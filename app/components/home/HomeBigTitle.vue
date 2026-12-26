@@ -21,12 +21,12 @@ useStage(() => {
       repeats.value = IDS.map((id, i) => Math.max(1, Math.ceil((size[id] - height) / widths[i]!)))
       distance = widths.reduce((total, width, i) => total + width * repeats.value[i]!, 0)
     },
-    render ({ y, max, speed, panel, photo, width, height }) {
+    render ({ y, max, speed, panel, photo, height }) {
       gsap.set(moving.value, { x: -y / max * distance, skewX: -7.5 * speed })
       const [, black, hover] = layers.value!
       black!.style.clipPath = between(panel.top, [height, height])
       hover!.style.clipPath = photo
-        ? `inset(${Math.max(0, photo.top)}px ${width - photo.left - photo.width}px ${Math.max(0, height - photo.top - photo.height)}px ${photo.left}px)`
+        ? between(photo.top, photo.bottom, `${photo.left}px`, `${photo.left + photo.width}px`)
         : 'inset(100% 0 0)'
     },
   }
