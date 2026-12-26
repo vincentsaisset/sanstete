@@ -1,6 +1,6 @@
 import type { InjectionKey, Ref } from 'vue'
 import { gsap, clamp01 } from '~/utils/gsap'
-import { risingEdge } from '~/utils/panel-clip'
+import { MAX_SLOPE, risingEdge } from '~/utils/panel-clip'
 import type { Edge } from '~/utils/panel-clip'
 
 /**
@@ -55,8 +55,6 @@ const stageKey: InjectionKey<Stage> = Symbol('stage')
 /** L'ancien site multipliait la molette et le doigt : un parcours raccourci d'autant garde le même rythme. */
 const SCROLL_SPEED = 2
 const EASE = 0.1
-/** Pente des bords du panneau noir et des photos quand la souris touche un côté de l'écran */
-const MAX_TILT = Math.tan(3 * Math.PI / 180)
 
 export function createStage (root: Ref<HTMLElement | null>, spacer: Ref<HTMLElement | null>) {
   const layers: StageLayer[] = []
@@ -111,7 +109,7 @@ export function createStage (root: Ref<HTMLElement | null>, spacer: Ref<HTMLElem
     tilt += (mouse - tilt) * (1 - (1 - EASE) ** ratio)
 
     const { width, height, top } = metrics
-    const slope = metrics.small || instant ? 0 : tilt * MAX_TILT
+    const slope = metrics.small || instant ? 0 : tilt * MAX_SLOPE
     const frame: StageFrame = {
       ...metrics,
       y,

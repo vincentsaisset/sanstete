@@ -3,10 +3,15 @@ import type { StageFrame } from '~/composables/useStage'
 /** Hauteur d'un bord à ses deux bouts, en px */
 export type Edge = [left: number, right: number]
 
-/** Bord de largeur `width` qui monte du bas au haut de l'écran. Même penché, il est entièrement dehors à 0 et à 1. */
-export function risingEdge (progress: number, slope: number, width: number, height: number): Edge {
+/** Pente des bords du panneau noir et des photos quand la souris touche un côté de l'écran */
+export const MAX_SLOPE = Math.tan(3 * Math.PI / 180)
+
+/**
+ * Bord de largeur `width` qui monte du bas au haut de l'écran, prolongé de `margin` de chaque côté :
+ * même penché, il est entièrement dehors à 0 et à 1.
+ */
+export function risingEdge (progress: number, slope: number, width: number, height: number, margin = Math.abs(slope * width / 2)): Edge {
   const rise = slope * width / 2
-  const margin = Math.abs(rise)
   const middle = height + margin - progress * (height + 2 * margin)
   return [middle + rise, middle - rise]
 }
