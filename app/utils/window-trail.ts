@@ -21,7 +21,7 @@ interface WindowTrailOptions {
 }
 
 /** Copies posées entre l'entrée dans l'écran et l'arrivée, en plus de l'image de tête */
-const COPIES = 60
+const COPIES = 120
 /**
  * Étapes, en part du progrès. La fenêtre d'arrivée monte sans s'arrêter à partir de `RISE`. L'image arrive
  * plus haut à `ARRIVED` et l'attend pendant que le sillage s'efface. Elles se rejoignent à `MET`, puis sortent ensemble.
