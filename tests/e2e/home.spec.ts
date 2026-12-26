@@ -115,7 +115,7 @@ test('le bord du panneau noir penche selon la souris, au centre de l\'écran', a
   await page.evaluate(() => window.scrollTo(0, window.innerHeight * 0.49))
   await expect.poll(async () => Math.abs(await slope())).toBeLessThan(10)
 
-  // Dans l'autre sens quand le panneau sort : le bord du bas est donné de droite à gauche
+  // Dans le même sens quand le panneau sort : le bord du bas est donné de droite à gauche
   await page.evaluate(() => {
     const contact = document.querySelector<HTMLElement>('[data-section="contact"]')!.offsetHeight
     const max = document.documentElement.scrollHeight - window.innerHeight
@@ -124,5 +124,5 @@ test('le bord du panneau noir penche selon la souris, au centre de l\'écran', a
   await expect.poll(() => page.locator('.panel').evaluate((panel) => {
     const [, , right, left] = panel.style.clipPath.match(/-?[\d.]+(?=px[,)])/g)!.map(Number)
     return left! - right!
-  })).toBeGreaterThan(40)
+  })).toBeLessThan(-40)
 })
