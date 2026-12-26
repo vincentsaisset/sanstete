@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { between } from '~/utils/panel-clip'
+
 /** Panneau noir derrière les sections, du hero au contact */
 const root = useTemplateRef<HTMLElement>('root')
-useStage(() => ({ render: ({ panel }) => gsap.set(root.value, { y: panel }) }))
+useStage(() => ({ render: ({ panel }) => { root.value!.style.clipPath = between(panel.top, panel.bottom) } }))
 </script>
 
 <template>
@@ -14,7 +16,6 @@ useStage(() => ({ render: ({ panel }) => gsap.set(root.value, { y: panel }) }))
   inset: 0;
   z-index: 1;
   background: var(--black);
-  transform: translateY(100%);
-  will-change: transform;
+  clip-path: inset(100% 0 0);
 }
 </style>

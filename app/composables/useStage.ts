@@ -1,5 +1,7 @@
 import type { InjectionKey, Ref } from 'vue'
 import { gsap, clamp01 } from '~/utils/gsap'
+import { MAX_SLOPE, risingEdge } from '~/utils/panel-clip'
+import type { Edge } from '~/utils/panel-clip'
 
 /**
  * Scène de l'accueil. Tout y est fixe : le défilement natif fait seulement avancer `y`,
@@ -27,10 +29,15 @@ export interface StageFrame extends StageMetrics {
   speed: number
   /** Pas de 1/60 s à avancer pour les sillages, quelle que soit la fréquence de l'écran */
   steps: number
-  /** Haut du panneau noir : il monte depuis le bas après le hero, puis sort par le haut avant le contact */
-  panel: number
+  /**
+   * Bords du panneau noir, en px, à gauche et à droite de l'écran. Il monte depuis le bas après le hero,
+   * puis sort par le haut avant le contact. Le bord qui traverse l'écran penche selon la souris.
+   */
+  panel: { top: Edge, bottom: Edge }
+  /** Pente de ces bords et de ceux des photos : positive quand la souris est à droite, nulle sur mobile */
+  slope: number
   /** Photo affichée, qui découpe le grand titre */
-  photo: { left: number, top: number, width: number, height: number } | null
+  photo: { left: number, width: number, top: Edge, bottom: Edge } | null
 }
 
 interface StageLayer {
@@ -55,6 +62,9 @@ export function createStage (root: Ref<HTMLElement | null>, spacer: Ref<HTMLElem
   let y = 0
   let clock = 0
   let instant = false
+  /** Position horizontale de la souris, de -1 à gauche à 1 à droite, et sa version lissée */
+  let mouse = 0
+  let tilt = 0
 
   function resize () {
     const el = root.value!
@@ -79,6 +89,10 @@ export function createStage (root: Ref<HTMLElement | null>, spacer: Ref<HTMLElem
     for (const layer of layers) { layer.resize?.(metrics) }
   }
 
+  function onMove (event: PointerEvent) {
+    if (event.pointerType === 'mouse') { mouse = clamp01(event.clientX / window.innerWidth) * 2 - 1 }
+  }
+
   function render () {
     if (!metrics) { return }
     // Borné : au réveil du ticker, `deltaRatio` peut valoir plusieurs centaines
@@ -92,13 +106,20 @@ export function createStage (root: Ref<HTMLElement | null>, spacer: Ref<HTMLElem
     y += (target - y) * (instant ? 1 : 1 - (1 - EASE) ** ratio)
     if (Math.abs(target - y) < 0.05) { y = target }
 
-    const { height, top } = metrics
+    tilt += (mouse - tilt) * (1 - (1 - EASE) ** ratio)
+
+    const { width, height, top } = metrics
+    const slope = metrics.small || instant ? 0 : tilt * MAX_SLOPE
     const frame: StageFrame = {
       ...metrics,
       y,
       speed: instant ? 0 : gsap.utils.clamp(-40, 40, (y - previous) / ratio) / 40,
       steps,
-      panel: y < height ? height - y : -clamp01((y - top.contact + height) / height) * height,
+      panel: {
+        top: y < height ? risingEdge(y / height, slope, width, height) : [0, 0],
+        bottom: y > top.contact - height ? risingEdge(clamp01((y - top.contact + height) / height), slope, width, height) : [height, height],
+      },
+      slope,
       photo: null,
     }
     for (const layer of layers) { layer.render(frame) }
@@ -117,11 +138,13 @@ export function createStage (root: Ref<HTMLElement | null>, spacer: Ref<HTMLElem
     render()
     gsap.ticker.add(render)
     window.addEventListener('resize', resize)
+    document.addEventListener('pointermove', onMove)
   }
 
   onBeforeUnmount(() => {
     gsap.ticker.remove(render)
     window.removeEventListener('resize', resize)
+    document.removeEventListener('pointermove', onMove)
   })
 
   return { ...stage, start }

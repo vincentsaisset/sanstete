@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import type { StageFrame } from '~/composables/useStage'
+import { between, MAX_SLOPE, risingEdge } from '~/utils/panel-clip'
+import type { Edge } from '~/utils/panel-clip'
 import { createPhoto } from '~/utils/photo'
 
 /**
@@ -29,7 +31,7 @@ onMounted(async () => {
     if (photo !== created) { return }
     created.load()
     // Envoie la texture dès maintenant, pour ne pas saccader à l'arrivée de la photo
-    created.draw(root.value!.offsetWidth, root.value!.offsetHeight, 1, 1, 0)
+    created.draw(root.value!.offsetWidth, root.value!.offsetHeight, 0)
     ready.value = true
   }
   catch { /* L'image reste affichée à la place du canvas */ }
@@ -41,35 +43,48 @@ onBeforeUnmount(() => {
   photo = undefined
 })
 
-/** Place la photo et la signale au grand titre, qui s'assombrit au-dessus d'elle. */
-function place (frame: StageFrame, y: number, scaleX = 1, scaleY = 1) {
-  const { offsetLeft: left, offsetWidth: width, offsetHeight: height } = root.value!
+/** Place la photo entre ses deux bords et la signale au grand titre, qui s'assombrit au-dessus d'elle. */
+function place (frame: StageFrame, y: number, top: Edge, bottom: Edge) {
+  const { offsetLeft: left, offsetTop, offsetWidth: width, offsetHeight: height } = root.value!
   gsap.set(root.value, { y })
-  gsap.set(image.value, { scaleX, scaleY })
-  if (y >= frame.height || y <= -height) { return }
+  if (Math.min(...top) >= frame.height || Math.max(...bottom) <= 0) { return }
+  const origin = offsetTop + y
+  root.value!.style.clipPath = between([top[0] - origin, top[1] - origin], [bottom[0] - origin, bottom[1] - origin])
   // De 1 quand la photo entre par le bas, à 0 quand son haut est au centre
   const split = still ? 0 : clamp01(2 * y / frame.height - 1)
-  if (ready.value) { photo!.draw(width, height, scaleX, scaleY, split * SPLIT) }
-  frame.photo = { left, top: y, width, height }
+  if (ready.value) { photo!.draw(width, height, split * SPLIT) }
+  frame.photo = { left, width, top, bottom }
 }
 
 defineExpose({
-  /** Grand écran : la photo monte en se détendant sur `enter` (0 à 1), puis sort par le haut sur `leave`. */
+  /**
+   * Grand écran : la photo monte en se détendant sur `enter` (0 à 1), puis sort par le haut sur `leave`.
+   * Elle suit le milieu de son bord. Sa marge en haut et en bas couvre la pente maximale : seul le masque
+   * suit la souris, l'image garde la même échelle.
+   */
   slide (frame: StageFrame, enter: number, leave: number) {
+    const { height, slope } = frame
+    const { offsetTop, offsetWidth } = root.value!
+    const edge = (progress: number) => risingEdge(ease(clamp01(progress)), slope, offsetWidth, height, -offsetTop)
+    const middle = ([left, right]: Edge) => (left + right) / 2
     if (leave > 0) {
-      place(frame, -frame.height * ease(clamp01(leave)))
+      const bottom = edge(leave)
+      place(frame, Math.min(0, middle(bottom) - height), [0, 0], bottom)
       return
     }
-    const rest = 1 - ease(clamp01(enter))
-    place(frame, frame.height * rest, 1 + 0.2 * rest, 1 + 0.6 * rest)
+    const top = edge(enter)
+    place(frame, Math.max(0, middle(top)), top, [height, height])
   },
   /** Mobile : la photo traverse l'écran avec le défilement. */
-  scroll: (frame: StageFrame, y: number) => place(frame, y),
+  scroll (frame: StageFrame, y: number) {
+    const bottom = y + root.value!.offsetHeight
+    place(frame, y, [y, y], [bottom, bottom])
+  },
 })
 </script>
 
 <template>
-  <div ref="root" class="photo">
+  <div ref="root" class="photo" :style="{ '--slope': MAX_SLOPE }">
     <img ref="image" :src="src" alt="" crossorigin="anonymous" fetchpriority="low">
     <canvas ref="canvas" class="photo__canvas" :class="{ 'is-ready': ready }" aria-hidden="true" />
   </div>
@@ -77,11 +92,14 @@ defineExpose({
 
 <style>
 .photo {
+  /* Dépasse de l'écran en haut et en bas, de quoi pencher ses bords */
+  --margin: calc(71.42857vw * var(--slope) / 2);
+
   position: absolute;
-  top: 0;
+  top: calc(var(--margin) * -1);
   z-index: 4;
   width: 71.42857vw;
-  height: calc(var(--vh) * 100);
+  height: calc(var(--vh) * 100 + var(--margin) * 2);
   overflow: hidden;
   transform: translateY(100%);
   will-change: transform;
@@ -92,7 +110,6 @@ defineExpose({
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform-origin: 50% 100%;
 }
 
 .photo__canvas {
@@ -103,6 +120,12 @@ defineExpose({
 
 .photo__canvas.is-ready {
   visibility: visible;
+}
+
+@media (max-width: 768px) {
+  .photo {
+    --margin: 0px;
+  }
 }
 
 @media (max-width: 600px) {

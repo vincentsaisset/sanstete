@@ -14,7 +14,6 @@ const fragment = /* glsl */`
 precision highp float;
 uniform sampler2D uTexture;
 uniform vec2 uCover;
-uniform vec2 uScale;
 uniform float uSplit;
 varying vec2 vUv;
 
@@ -24,11 +23,10 @@ vec4 photo(vec2 p) {
 }
 
 void main() {
-  // Agrandie depuis le bas, puis d'autant que les canaux s'écartent, pour qu'ils couvrent toujours les bords
-  vec2 p = (vUv - vec2(0.5, 0.0)) / uScale + vec2(0.5, 0.0);
-  p = mix(vec2(uSplit), vec2(1.0 - uSplit), p);
+  // L'image monte un peu avec le décalage, sans changer d'échelle : il ne manque de matière qu'en bas,
+  // hors de l'écran tant que les canaux sont écartés
   vec2 shift = vec2(0.0, uSplit);
-  gl_FragColor = vec4(photo(p - shift).r, photo(p).g, photo(p + shift).b, 1.0);
+  gl_FragColor = vec4(photo(vUv - 2.0 * shift).r, photo(vUv - shift).g, photo(vUv).b, 1.0);
 }`
 
 /**
@@ -42,7 +40,6 @@ export function createPhoto (canvas: HTMLCanvasElement, image: HTMLImageElement)
   const uniforms = {
     uTexture: { value: new Texture(gl, { generateMipmaps: false, minFilter: gl.LINEAR }) },
     uCover: { value: [1, 1] },
-    uScale: { value: [1, 1] },
     uSplit: { value: 0 },
   }
   const scene = new Mesh(gl, { geometry: new Triangle(gl), program: new Program(gl, { vertex, fragment, uniforms, depthTest: false }) })
@@ -51,15 +48,14 @@ export function createPhoto (canvas: HTMLCanvasElement, image: HTMLImageElement)
   return {
     /** À appeler une fois l'image décodée */
     load () { uniforms.uTexture.value.image = image },
-    draw (width: number, height: number, scaleX: number, scaleY: number, split: number) {
+    draw (width: number, height: number, split: number) {
       // Rien à redessiner tant que la photo est en place
-      const state = [width, height, scaleX, scaleY, split].join()
+      const state = [width, height, split].join()
       if (state === drawn) { return }
       drawn = state
       if (renderer.width !== width || renderer.height !== height) { renderer.setSize(width, height) }
       const ratio = image.naturalWidth / image.naturalHeight * height / width
       uniforms.uCover.value = [Math.min(1, 1 / ratio), Math.min(1, ratio)]
-      uniforms.uScale.value = [scaleX, scaleY]
       uniforms.uSplit.value = split
       renderer.render({ scene })
     },
