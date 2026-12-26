@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import type { SiteContent } from '~/types/content'
-import { placePhoto, slidePhoto } from '~/utils/photo'
+import { createLineSpread } from '~/utils/line-spread'
 import { createWindowTrail } from '~/utils/window-trail'
 
 const { content } = defineProps<{ content: SiteContent['home']['intro'] }>()
 const slow = useTemplateRef<HTMLElement>('slow')
 const track = useTemplateRef<HTMLElement>('track')
-const photo = useTemplateRef<HTMLElement>('photo')
+const photo = useTemplateRef('photo')
 
 let windows: ReturnType<typeof createWindowTrail> | undefined
 useFloatingImages((images) => {
@@ -39,34 +39,36 @@ useFloatingImages((images) => {
 useStage(() => {
   let trackHeight = 0
   let slowHeight = 0
+  const spread = createLineSpread(slow.value!)
   return {
     resize (metrics) {
+      spread.resize(metrics.small)
       trackHeight = track.value!.offsetHeight
       slowHeight = slow.value!.offsetHeight
       windows?.resize(metrics)
     },
     render (frame) {
-      const { y, width, height, small, steps } = frame
+      const { y, width, height, small } = frame
       const sectionHeight = frame.size.intro
       const start = y - frame.top.intro
       if (small) {
         gsap.set(slow.value, { y: -gsap.utils.clamp(0, height + slowHeight, start + height / 2) })
-        placePhoto(photo.value!, frame, height - gsap.utils.clamp(0, height + width, start + height / 8))
-        windows?.render(clamp01((start + width / 2) / (sectionHeight + width / 2 - height / 2)), steps)
+        photo.value!.scroll(frame, height - gsap.utils.clamp(0, height + width, start + height / 8))
+        windows?.render(clamp01((start + width / 2) / (sectionHeight + width / 2 - height / 2)))
         return
       }
-      gsap.set(slow.value, { y: clamp01(start / trackHeight) * (-1.25 * height - slowHeight) })
-      slidePhoto(photo.value!, frame, start / (height / 2), (y - sectionHeight + height) / height)
-      windows?.render(clamp01((y - 1.5 * height) / (sectionHeight - 1.5 * height)), steps)
+      const textY = clamp01(start / trackHeight) * (-1.25 * height - slowHeight)
+      gsap.set(slow.value, { y: textY })
+      spread.render(textY, height)
+      photo.value!.slide(frame, start / (height / 2), (y - sectionHeight + height) / height)
+      windows?.render(clamp01((y - 1.5 * height) / (sectionHeight - 1.5 * height)))
     },
   }
 })
 </script>
 
 <template>
-  <div ref="photo" class="photo photo--intro">
-    <img :src="content.background" alt="" fetchpriority="low">
-  </div>
+  <HomePhoto ref="photo" class="photo--intro" :src="content.background" />
   <section class="section intro" data-section="intro" :aria-label="content.label">
     <div ref="track" class="section__track">
       <!-- eslint-disable-next-line vue/no-v-html -->

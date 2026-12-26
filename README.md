@@ -46,6 +46,8 @@ Une publication dans Prismic relance le build par un webhook vers un deploy hook
 | `app/composables/useStage.ts` | Scène de l'accueil : défilement lissé, mesures, boucle de rendu |
 | `app/components/home/` | Un composant par section, plus le grand titre, les repères et le curseur |
 | `app/utils/floating-images.ts` | Rendu WebGL des fenêtres |
+| `app/utils/photo.ts` | Rendu WebGL des grandes photos : décalage du rouge et du bleu à l'arrivée |
+| `app/utils/line-spread.ts` | Interlignage des paragraphes, resserré ligne par ligne au défilement |
 | `app/utils/window-trail.ts` | Animation des fenêtres d'une section |
 | `app/utils/prismic-content.ts` | Conversion des documents Prismic en contenus du site |
 | `public/sw.js` | Désinstalle le service worker de l'ancien site |

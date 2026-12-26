@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { SiteContent } from '~/types/content'
+import { createLineSpread } from '~/utils/line-spread'
 
 const { content } = defineProps<{ content: SiteContent['home']['projects'] }>()
 const root = useTemplateRef<HTMLElement>('root')
@@ -38,10 +39,12 @@ const stage = useStage(() => {
   let timeline: gsap.core.Timeline | undefined
   let trackHeight = 0
   let slowHeight = 0
+  const spread = createLineSpread(slow.value!)
   return {
     resize ({ small, top, height }) {
       timeline?.revert()
       timeline = small ? undefined : createTimeline()
+      spread.resize(small)
       trackHeight = track.value!.offsetHeight
       slowHeight = slow.value!.offsetHeight
       const from = top.projects - height
@@ -60,7 +63,9 @@ const stage = useStage(() => {
       }
       const progress = clamp01(start / (trackHeight + height))
       gsap.set(root.value, { y: 0 })
-      gsap.set(slow.value, { y: progress * (-height - slowHeight) })
+      const textY = progress * (-height - slowHeight)
+      gsap.set(slow.value, { y: textY })
+      spread.render(textY, height)
       timeline?.progress(progress)
     },
   }
