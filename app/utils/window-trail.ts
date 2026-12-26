@@ -20,8 +20,9 @@ interface WindowTrailOptions {
   exits: number[]
 }
 
-/** Copies qui suivent l'image de tête, chacune avec un peu plus de retard */
-const COPIES = 120
+/** Copies qui suivent l'image de tête, chacune avec un peu plus de retard. Moitié moins sur mobile, où le trajet est bien plus court. */
+const COPIES = 240
+const COPIES_SMALL = 120
 /** En part du progrès : la fenêtre apparaît à `RISE` et monte sans s'arrêter, l'image la rejoint à `ARRIVED` */
 const RISE = 0.1
 const ARRIVED = 0.3
@@ -37,6 +38,7 @@ export function createWindowTrail (images: FloatingImages, options: WindowTrailO
   let to = { left: 0, top: 0 }
   /** Montée de la fenêtre, en px pour un progrès de 1 */
   let speed = 0
+  let count = COPIES
   /** Part du trajet déjà faite quand l'image entre dans l'écran */
   let entry = 0
   let timeline: gsap.core.Timeline | undefined
@@ -50,6 +52,7 @@ export function createWindowTrail (images: FloatingImages, options: WindowTrailO
     timeline?.kill()
     const { height } = metrics
     const boxes = options.boxes(metrics.small)
+    count = metrics.small ? COPIES_SMALL : COPIES
     place(back, boxes.back, metrics)
     others.forEach((image, i) => place(image, boxes.others[i]!, metrics))
     for (const image of [...copies, head]) { place(image, boxes.back, metrics) }
@@ -96,7 +99,7 @@ export function createWindowTrail (images: FloatingImages, options: WindowTrailO
     const delay = ARRIVED * (1 - entry)
     copies.forEach((copy, i) => {
       // Masquée une fois arrivée : superposées, les copies durciraient les contours de l'image
-      copy.reveal = follow(copy, delay * (1 - i / COPIES)) < 1 ? 1 : 0
+      copy.reveal = i < count && follow(copy, delay * (1 - i / count)) < 1 ? 1 : 0
     })
   }
 
