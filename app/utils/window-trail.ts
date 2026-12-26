@@ -20,15 +20,11 @@ interface WindowTrailOptions {
   exits: number[]
 }
 
-/** Copies posées entre l'entrée dans l'écran et l'arrivée, en plus de l'image de tête */
+/** Copies qui suivent l'image de tête, chacune avec un peu plus de retard */
 const COPIES = 120
-/**
- * Étapes, en part du progrès. La fenêtre d'arrivée monte sans s'arrêter à partir de `RISE`. L'image arrive
- * plus haut à `ARRIVED` et l'attend pendant que le sillage s'efface. Elles se rejoignent à `MET`, puis sortent ensemble.
- */
+/** En part du progrès : la fenêtre apparaît à `RISE` et monte sans s'arrêter, l'image la rejoint à `ARRIVED` */
 const RISE = 0.1
 const ARRIVED = 0.3
-const MET = 0.5
 
 /** Fenêtres flottantes d'une section, animées par un progrès de 0 à 1. */
 export function createWindowTrail (images: FloatingImages, options: WindowTrailOptions) {
@@ -37,8 +33,12 @@ export function createWindowTrail (images: FloatingImages, options: WindowTrailO
   const others = options.others.map(other => images.create(other))
   const copies = Array.from({ length: COPIES }, () => images.create({ src: options.front, z: 30 }))
   const head = images.create({ src: options.front, z: 30 })
-  /** Progrès entre lesquels chaque copie est visible */
-  let spans: { from: number, to: number }[] = []
+  let from = { left: 0, top: 0 }
+  let to = { left: 0, top: 0 }
+  /** Montée de la fenêtre, en px pour un progrès de 1 */
+  let speed = 0
+  /** Retard de la dernière copie, en part du progrès */
+  let delay = 0
   let timeline: gsap.core.Timeline | undefined
 
   const place = (image: FloatingImage, [left, top, width, height]: Box, metrics: StageMetrics) => {
@@ -54,28 +54,21 @@ export function createWindowTrail (images: FloatingImages, options: WindowTrailO
     others.forEach((image, i) => place(image, boxes.others[i]!, metrics))
     for (const image of [...copies, head]) { place(image, boxes.back, metrics) }
 
-    const start = back.bounds.top + 0.2 * height
-    const end = -back.bounds.height - 0.05 * height
-    const to = { ...back.bounds, top: start + (end - start) * (MET - RISE) / (1 - RISE) }
-    const from = options.from(to, metrics)
+    const { left, top, width: backWidth, height: backHeight } = back.bounds
+    to = { left, top }
+    from = options.from(back.bounds, metrics)
+    speed = (top + backHeight + 0.05 * height) / (1 - ARRIVED)
     // Part du trajet déjà faite quand l'image entre dans l'écran, par un côté ou par le haut
     const reach = (start: number, end: number, edge: number) => start === end ? 0 : clamp01((edge - start) / (end - start))
     const entry = Math.max(
-      from.left > to.left ? reach(from.left, to.left, metrics.width) : reach(from.left, to.left, -to.width),
-      reach(from.top, to.top, -to.height),
+      from.left > to.left ? reach(from.left, to.left, metrics.width) : reach(from.left, to.left, -backWidth),
+      reach(from.top, to.top, -backHeight),
     )
-    spans = copies.map(({ bounds }, i) => {
-      const path = entry + (1 - entry) * i / COPIES
-      bounds.left = from.left + (to.left - from.left) * path
-      bounds.top = from.top + (to.top - from.top) * path
-      return { from: ARRIVED * path, to: ARRIVED + (MET - ARRIVED) * (i + 1) / COPIES }
-    })
+    // À l'arrivée de l'image, la dernière copie entre tout juste dans l'écran
+    delay = ARRIVED * (1 - entry)
 
     const tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } })
-    tl.fromTo(head.bounds, from, { left: to.left, top: to.top, duration: ARRIVED }, 0)
-    tl.fromTo(head.bounds, { top: to.top }, { top: end, duration: 1 - MET, immediateRender: false }, MET)
     tl.fromTo(back, { reveal: 0 }, { reveal: 1, duration: 0.2 }, RISE)
-    tl.fromTo(back.bounds, { top: start }, { top: end, duration: 1 - RISE }, RISE)
     others.forEach((image, i) => {
       const start = 0.3 + i * 0.05
       const { top, height: imageHeight } = image.bounds
@@ -88,8 +81,21 @@ export function createWindowTrail (images: FloatingImages, options: WindowTrailO
 
   function render (progress: number) {
     timeline?.progress(progress)
-    // Le sillage se construit derrière l'image, puis s'efface depuis l'entrée une fois l'image en place
-    spans.forEach(({ from, to }, i) => { copies[i]!.reveal = progress > from && progress < to ? 1 : 0 })
+    back.bounds.top = to.top + speed * (ARRIVED - progress)
+
+    // Une fois en place, l'image monte avec sa fenêtre et son sillage, dont les copies la rattrapent une à une
+    const rise = speed * Math.max(0, progress - ARRIVED)
+    const follow = ({ bounds }: FloatingImage, late: number) => {
+      const path = clamp01((progress - late) / ARRIVED)
+      bounds.left = from.left + (to.left - from.left) * path
+      bounds.top = from.top + (to.top - from.top) * path - rise
+      return path
+    }
+    follow(head, 0)
+    copies.forEach((copy, i) => {
+      // Masquée une fois arrivée : superposées, les copies durciraient les contours de l'image
+      copy.reveal = follow(copy, delay * (1 - i / COPIES)) < 1 ? 1 : 0
+    })
   }
 
   return { resize, render }
