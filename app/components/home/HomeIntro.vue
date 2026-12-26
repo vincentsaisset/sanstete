@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import type { SiteContent } from '~/types/content'
-import { placePhoto, slidePhoto } from '~/utils/photo'
+import { scrollPhoto, slidePhoto } from '~/utils/photo'
 import { createWindowTrail } from '~/utils/window-trail'
 
 const { content } = defineProps<{ content: SiteContent['home']['intro'] }>()
 const slow = useTemplateRef<HTMLElement>('slow')
 const track = useTemplateRef<HTMLElement>('track')
-const photo = useTemplateRef<HTMLElement>('photo')
+const photo = useTemplateRef('photo')
 
 let windows: ReturnType<typeof createWindowTrail> | undefined
 useFloatingImages((images) => {
@@ -51,12 +51,12 @@ useStage(() => {
       const start = y - frame.top.intro
       if (small) {
         gsap.set(slow.value, { y: -gsap.utils.clamp(0, height + slowHeight, start + height / 2) })
-        placePhoto(photo.value!, frame, height - gsap.utils.clamp(0, height + width, start + height / 8))
+        scrollPhoto(photo.value!.$el, frame, height - gsap.utils.clamp(0, height + width, start + height / 8))
         windows?.render(clamp01((start + width / 2) / (sectionHeight + width / 2 - height / 2)), steps)
         return
       }
       gsap.set(slow.value, { y: clamp01(start / trackHeight) * (-1.25 * height - slowHeight) })
-      slidePhoto(photo.value!, frame, start / (height / 2), (y - sectionHeight + height) / height)
+      slidePhoto(photo.value!.$el, frame, start / (height / 2), (y - sectionHeight + height) / height)
       windows?.render(clamp01((y - 1.5 * height) / (sectionHeight - 1.5 * height)), steps)
     },
   }
@@ -64,9 +64,7 @@ useStage(() => {
 </script>
 
 <template>
-  <div ref="photo" class="photo photo--intro">
-    <img :src="content.background" alt="" fetchpriority="low">
-  </div>
+  <HomePhoto ref="photo" class="photo--intro" :src="content.background" />
   <section class="section intro" data-section="intro" :aria-label="content.label">
     <div ref="track" class="section__track">
       <!-- eslint-disable-next-line vue/no-v-html -->

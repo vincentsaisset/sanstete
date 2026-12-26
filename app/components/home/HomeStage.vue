@@ -117,25 +117,6 @@ onBeforeUnmount(() => {
   height: 100%;
 }
 
-.photo {
-  position: absolute;
-  top: 0;
-  z-index: 4;
-  width: 71.42857vw;
-  height: calc(var(--vh) * 100);
-  overflow: hidden;
-  transform: translateY(100%);
-  will-change: transform;
-}
-
-.photo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform-origin: 50% 100%;
-}
-
 .word {
   position: relative;
   display: inline-block;
@@ -159,13 +140,6 @@ onBeforeUnmount(() => {
   color: var(--white);
   font: 800 20px/1 var(--sans);
   text-transform: uppercase;
-}
-
-@media (max-width: 600px) {
-  .photo {
-    width: 100vw;
-    height: 100vw;
-  }
 }
 
 @media (orientation: landscape) and (max-width: 1024px) and (max-height: 600px) and (pointer: coarse) {

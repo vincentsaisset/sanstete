@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import type { SiteContent } from '~/types/content'
-import { placePhoto, slidePhoto } from '~/utils/photo'
+import { scrollPhoto, slidePhoto } from '~/utils/photo'
 import { createWindowTrail } from '~/utils/window-trail'
 
 const { content } = defineProps<{ content: SiteContent['home']['role'] }>()
 const root = useTemplateRef<HTMLElement>('root')
 const slow = useTemplateRef<HTMLElement>('slow')
 const track = useTemplateRef<HTMLElement>('track')
-const photo = useTemplateRef<HTMLElement>('photo')
+const photo = useTemplateRef('photo')
 
 let windows: ReturnType<typeof createWindowTrail> | undefined
 useFloatingImages((images) => {
@@ -52,13 +52,13 @@ useStage(() => {
       if (small) {
         gsap.set(slow.value, { y: 0 })
         gsap.set(root.value, { y: height - gsap.utils.clamp(0, sectionHeight + height, start + height) })
-        placePhoto(photo.value!, frame, height - gsap.utils.clamp(0, height + width, start - sectionHeight + height + width))
+        scrollPhoto(photo.value!.$el, frame, height - gsap.utils.clamp(0, height + width, start - sectionHeight + height + width))
         windows?.render(clamp01((start - sectionHeight + 1.2 * height + width) / (1.2 * height + width)), steps)
         return
       }
       gsap.set(root.value, { y: 0 })
       gsap.set(slow.value, { y: clamp01(start / trackHeight) * (-1.25 * height - slowHeight) })
-      slidePhoto(photo.value!, frame, (start + height) / height, (start + height - sectionHeight) / height)
+      slidePhoto(photo.value!.$el, frame, (start + height) / height, (start + height - sectionHeight) / height)
       windows?.render(clamp01(start / sectionHeight), steps)
     },
   }
@@ -66,9 +66,7 @@ useStage(() => {
 </script>
 
 <template>
-  <div ref="photo" class="photo photo--role">
-    <img :src="content.background" alt="" fetchpriority="low">
-  </div>
+  <HomePhoto ref="photo" class="photo--role" :src="content.background" />
   <section ref="root" class="section role" data-section="role" :aria-label="content.label">
     <div ref="track" class="section__track">
       <div ref="slow" class="slow">

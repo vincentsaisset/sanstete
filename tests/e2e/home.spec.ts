@@ -76,3 +76,18 @@ test('le glitch d’un lien disparaît quand la souris le quitte', async ({ page
   await page.waitForTimeout(300)
   expect(await visible()).toBe(0)
 })
+
+test('les canaux de la grande photo s’alignent quand elle arrive à sa place', async ({ page }) => {
+  await open(page)
+  const channels = page.locator('.photo--intro .photo__channels')
+  const shift = () => channels.locator('.photo__channel--blue').evaluate(layer => new DOMMatrix(getComputedStyle(layer).transform).e)
+  const height = page.viewportSize()!.height
+  // Début de l'arrivée, puis photo en place, puis retour en arrière
+  await page.evaluate(y => window.scrollTo(0, y), height * 0.6)
+  await expect(channels).toHaveCSS('visibility', 'visible')
+  await expect.poll(shift).toBeGreaterThan(2)
+  await page.evaluate(y => window.scrollTo(0, y), height)
+  await expect(channels).toHaveCSS('visibility', 'hidden')
+  await page.evaluate(y => window.scrollTo(0, y), height * 0.6)
+  await expect(channels).toHaveCSS('visibility', 'visible')
+})
