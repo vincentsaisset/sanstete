@@ -54,7 +54,7 @@ const stageKey: InjectionKey<Stage> = Symbol('stage')
 const SCROLL_SPEED = 2
 const EASE = 0.1
 /** Pente du bord du panneau noir quand la souris touche un côté de l'écran */
-const MAX_TILT = Math.tan(12 * Math.PI / 180)
+const MAX_TILT = Math.tan(4 * Math.PI / 180)
 
 export function createStage (root: Ref<HTMLElement | null>, spacer: Ref<HTMLElement | null>) {
   const layers: StageLayer[] = []
