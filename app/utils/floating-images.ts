@@ -65,7 +65,7 @@ interface FloatingImageOptions {
 
 /** Fenêtres en WebGL, dévoilées par une ondulation. Une seule scène pour toute la page. */
 export function createFloatingImages (canvas: HTMLCanvasElement) {
-  const renderer = new Renderer({ canvas, alpha: true, dpr: Math.min(2, Math.max(1.5, window.devicePixelRatio)) })
+  const renderer = new Renderer({ canvas, alpha: true, depth: false, dpr: Math.min(2, Math.max(1.5, window.devicePixelRatio)) })
   const gl: OGLRenderingContext = renderer.gl
   const camera = new Camera(gl, { fov: FOV, near: 0.1, far: 100 })
   camera.position.z = CAMERA_Z
@@ -95,7 +95,8 @@ export function createFloatingImages (canvas: HTMLCanvasElement) {
     uOffset: { value: 0.6 },
     uRatio: { value: [1, 1] },
   }
-  const program = new Program(gl, { vertex, fragment, uniforms, transparent: true })
+  // Sans test de profondeur : les parties encore transparentes d'une fenêtre découperaient celles dessinées après elle
+  const program = new Program(gl, { vertex, fragment, uniforms, transparent: true, depthTest: false, depthWrite: false })
   program.setBlendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
 
   const items: { image: FloatingImage, mesh: Mesh, z: number }[] = []
