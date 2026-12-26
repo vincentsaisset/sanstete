@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { SectionId } from '~/composables/useStage'
+import { between } from '~/utils/panel-clip'
 
 /** Grands titres de toutes les sections, à la suite, qui traversent le fond pendant tout le parcours */
 const { titles } = defineProps<{ titles: string[] }>()
@@ -23,7 +24,7 @@ useStage(() => {
     render ({ y, max, speed, panel, photo, width, height }) {
       gsap.set(moving.value, { x: -y / max * distance, skewX: -7.5 * speed })
       const [, black, hover] = layers.value!
-      black!.style.clipPath = `inset(${Math.max(0, panel)}px 0 0)`
+      black!.style.clipPath = between(panel.top, [height, height])
       hover!.style.clipPath = photo
         ? `inset(${Math.max(0, photo.top)}px ${width - photo.left - photo.width}px ${Math.max(0, height - photo.top - photo.height)}px ${photo.left}px)`
         : 'inset(100% 0 0)'

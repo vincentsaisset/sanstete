@@ -96,3 +96,18 @@ test('les lignes des paragraphes se resserrent en montant', async ({ page, isMob
   await page.evaluate(() => window.scrollTo(0, window.innerHeight * 2.6))
   await expect.poll(offset).toBe(0)
 })
+
+test('le bord du panneau noir penche du côté de la souris', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'pas de souris')
+  await open(page)
+  // Écart de hauteur entre les deux bouts du bord, à mi-transition
+  const slope = () => page.locator('.panel').evaluate((panel) => {
+    const [left, right] = panel.style.clipPath.match(/-?[\d.]+(?=px[,)])/g)!.map(Number)
+    return left! - right!
+  })
+  await page.evaluate(() => window.scrollTo(0, window.innerHeight / 4))
+  await page.mouse.move(page.viewportSize()!.width - 1, 300)
+  await expect.poll(slope).toBeGreaterThan(200)
+  await page.mouse.move(0, 300)
+  await expect.poll(slope).toBeLessThan(-200)
+})
