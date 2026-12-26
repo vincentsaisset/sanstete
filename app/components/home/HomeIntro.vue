@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { SiteContent } from '~/types/content'
-import { scrollPhoto, slidePhoto } from '~/utils/photo'
 import { createWindowTrail } from '~/utils/window-trail'
 
 const { content } = defineProps<{ content: SiteContent['home']['intro'] }>()
@@ -51,12 +50,12 @@ useStage(() => {
       const start = y - frame.top.intro
       if (small) {
         gsap.set(slow.value, { y: -gsap.utils.clamp(0, height + slowHeight, start + height / 2) })
-        scrollPhoto(photo.value!.$el, frame, height - gsap.utils.clamp(0, height + width, start + height / 8))
+        photo.value!.scroll(frame, height - gsap.utils.clamp(0, height + width, start + height / 8))
         windows?.render(clamp01((start + width / 2) / (sectionHeight + width / 2 - height / 2)), steps)
         return
       }
       gsap.set(slow.value, { y: clamp01(start / trackHeight) * (-1.25 * height - slowHeight) })
-      slidePhoto(photo.value!.$el, frame, start / (height / 2), (y - sectionHeight + height) / height)
+      photo.value!.slide(frame, start / (height / 2), (y - sectionHeight + height) / height)
       windows?.render(clamp01((y - 1.5 * height) / (sectionHeight - 1.5 * height)), steps)
     },
   }

@@ -1,43 +1,68 @@
-import type { StageFrame } from '~/composables/useStage'
-import { gsap, clamp01 } from '~/utils/gsap'
+import { Mesh, Program, Renderer, Texture, Triangle } from 'ogl'
 
-const ease = gsap.parseEase('power1.out')
+const vertex = /* glsl */`
+attribute vec2 uv;
+attribute vec2 position;
+varying vec2 vUv;
 
-/** Décalage des canaux rouge et bleu au départ, en part de la largeur de la photo */
-const SPLIT = 0.07
+void main() {
+  vUv = uv;
+  gl_Position = vec4(position, 0.0, 1.0);
+}`
+
+const fragment = /* glsl */`
+precision highp float;
+uniform sampler2D uTexture;
+uniform vec2 uCover;
+uniform vec2 uScale;
+uniform float uSplit;
+varying vec2 vUv;
+
+// Recadrage de l'image comme \`object-fit: cover\`
+vec4 photo(vec2 p) {
+  return texture2D(uTexture, (p - 0.5) * uCover + 0.5);
+}
+
+void main() {
+  // Agrandie depuis le bas, puis d'autant que les canaux s'écartent, pour qu'ils couvrent toujours les bords
+  vec2 p = (vUv - vec2(0.5, 0.0)) / uScale + vec2(0.5, 0.0);
+  p = mix(vec2(uSplit), vec2(1.0 - uSplit), p);
+  vec2 shift = vec2(0.0, uSplit);
+  gl_FragColor = vec4(photo(p - shift).r, photo(p).g, photo(p + shift).b, 1.0);
+}`
 
 /**
- * Place une photo de fond et la signale au grand titre, qui s'assombrit au-dessus d'elle.
- * `split` écarte le rouge vers la gauche et le bleu vers la droite, de 1 à 0 (canaux alignés).
+ * Dessine une photo dont le rouge monte et le bleu descend de `split`, en part de la hauteur.
+ * En WebGL plutôt qu'avec des modes de fusion CSS, qui calculent dans l'espace colorimétrique
+ * de l'écran : sur un écran P3, la teinte de la photo changerait pendant le décalage.
  */
-function placePhoto (photo: HTMLElement, frame: StageFrame, y: number, split: number, scaleX: number, scaleY: number) {
-  const { offsetLeft: left, offsetWidth: width, offsetHeight: height } = photo
-  const [image, channels] = Array.from(photo.children) as [HTMLElement, HTMLElement]
-  const visible = y < frame.height && y > -height
-  const shift = split * SPLIT * width
-  const isSplit = visible && shift > 0
-  gsap.set(photo, { y })
-  gsap.set(image, { scaleX, scaleY })
-  channels.style.visibility = isSplit ? 'visible' : ''
-  if (isSplit) { gsap.set(channels.children, { x: i => (i - 1) * shift, scaleX, scaleY }) }
-  if (visible) { frame.photo = { left, top: y, width, height } }
-}
-
-/** Grand écran : la photo monte en se détendant sur `enter` (0 à 1), puis sort par le haut sur `leave`. */
-export function slidePhoto (photo: HTMLElement, frame: StageFrame, enter: number, leave: number) {
-  if (leave > 0) {
-    placePhoto(photo, frame, -frame.height * ease(clamp01(leave)), 0, 1, 1)
-    return
+export function createPhoto (canvas: HTMLCanvasElement, image: HTMLImageElement) {
+  const renderer = new Renderer({ canvas, alpha: false, depth: false, dpr: Math.min(2, window.devicePixelRatio) })
+  const gl = renderer.gl
+  const uniforms = {
+    uTexture: { value: new Texture(gl, { generateMipmaps: false, minFilter: gl.LINEAR }) },
+    uCover: { value: [1, 1] },
+    uScale: { value: [1, 1] },
+    uSplit: { value: 0 },
   }
-  const rest = 1 - ease(clamp01(enter))
-  placePhoto(photo, frame, frame.height * rest, rest, 1 + 0.2 * rest, 1 + 0.6 * rest)
-}
+  const scene = new Mesh(gl, { geometry: new Triangle(gl), program: new Program(gl, { vertex, fragment, uniforms, depthTest: false }) })
+  let drawn = ''
 
-/** Mobile : la photo traverse l'écran avec le défilement, ses canaux s'alignent quand elle arrive au centre. */
-export function scrollPhoto (photo: HTMLElement, frame: StageFrame, y: number) {
-  const center = (frame.height - photo.offsetHeight) / 2
-  const split = clamp01((y - center) / (frame.height - center))
-  // Agrandie d'autant que les canaux s'écartent, pour qu'ils couvrent toujours les bords
-  const scale = 1 + 2 * SPLIT * split
-  placePhoto(photo, frame, y, split, scale, scale)
+  return {
+    /** À appeler une fois l'image décodée */
+    load () { uniforms.uTexture.value.image = image },
+    draw (width: number, height: number, scaleX: number, scaleY: number, split: number) {
+      // Rien à redessiner tant que la photo est en place
+      const state = [width, height, scaleX, scaleY, split].join()
+      if (state === drawn) { return }
+      drawn = state
+      if (renderer.width !== width || renderer.height !== height) { renderer.setSize(width, height) }
+      const ratio = image.naturalWidth / image.naturalHeight * height / width
+      uniforms.uCover.value = [Math.min(1, 1 / ratio), Math.min(1, ratio)]
+      uniforms.uScale.value = [scaleX, scaleY]
+      uniforms.uSplit.value = split
+      renderer.render({ scene })
+    },
+    destroy: () => gl.getExtension('WEBGL_lose_context')?.loseContext(),
+  }
 }
