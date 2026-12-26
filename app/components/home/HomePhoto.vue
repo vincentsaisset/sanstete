@@ -2,7 +2,10 @@
 import type { StageFrame } from '~/composables/useStage'
 import { createPhoto } from '~/utils/photo'
 
-/** Grande photo de fond, dont les canaux rouge et bleu se recalent à l'arrivée. Sans WebGL, l'image seule. */
+/**
+ * Grande photo de fond. Ses canaux rouge et bleu se recalent pendant qu'elle monte, jusqu'à ce que
+ * son haut atteigne le centre de l'écran. Sans WebGL, l'image seule.
+ */
 defineProps<{ src: string }>()
 const root = useTemplateRef<HTMLElement>('root')
 const image = useTemplateRef<HTMLImageElement>('image')
@@ -38,13 +41,15 @@ onBeforeUnmount(() => {
   photo = undefined
 })
 
-/** Place la photo et la signale au grand titre, qui s'assombrit au-dessus d'elle. `split` va de 1 à 0 (canaux alignés). */
-function place (frame: StageFrame, y: number, split: number, scaleX = 1, scaleY = 1) {
+/** Place la photo et la signale au grand titre, qui s'assombrit au-dessus d'elle. */
+function place (frame: StageFrame, y: number, scaleX = 1, scaleY = 1) {
   const { offsetLeft: left, offsetWidth: width, offsetHeight: height } = root.value!
   gsap.set(root.value, { y })
   gsap.set(image.value, { scaleX, scaleY })
   if (y >= frame.height || y <= -height) { return }
-  if (ready.value) { photo!.draw(width, height, scaleX, scaleY, still ? 0 : split * SPLIT) }
+  // De 1 quand la photo entre par le bas, à 0 quand son haut est au centre
+  const split = still ? 0 : clamp01(2 * y / frame.height - 1)
+  if (ready.value) { photo!.draw(width, height, scaleX, scaleY, split * SPLIT) }
   frame.photo = { left, top: y, width, height }
 }
 
@@ -52,17 +57,14 @@ defineExpose({
   /** Grand écran : la photo monte en se détendant sur `enter` (0 à 1), puis sort par le haut sur `leave`. */
   slide (frame: StageFrame, enter: number, leave: number) {
     if (leave > 0) {
-      place(frame, -frame.height * ease(clamp01(leave)), 0)
+      place(frame, -frame.height * ease(clamp01(leave)))
       return
     }
     const rest = 1 - ease(clamp01(enter))
-    place(frame, frame.height * rest, rest, 1 + 0.2 * rest, 1 + 0.6 * rest)
+    place(frame, frame.height * rest, 1 + 0.2 * rest, 1 + 0.6 * rest)
   },
-  /** Mobile : la photo traverse l'écran avec le défilement, ses canaux s'alignent quand elle arrive au centre. */
-  scroll (frame: StageFrame, y: number) {
-    const center = (frame.height - root.value!.offsetHeight) / 2
-    place(frame, y, clamp01((y - center) / (frame.height - center)))
-  },
+  /** Mobile : la photo traverse l'écran avec le défilement. */
+  scroll: (frame: StageFrame, y: number) => place(frame, y),
 })
 </script>
 
