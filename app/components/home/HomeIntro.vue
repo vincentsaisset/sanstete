@@ -45,18 +45,18 @@ useStage(() => {
       windows?.resize(metrics)
     },
     render (frame) {
-      const { y, width, height, small, steps } = frame
+      const { y, width, height, small } = frame
       const sectionHeight = frame.size.intro
       const start = y - frame.top.intro
       if (small) {
         gsap.set(slow.value, { y: -gsap.utils.clamp(0, height + slowHeight, start + height / 2) })
         photo.value!.scroll(frame, height - gsap.utils.clamp(0, height + width, start + height / 8))
-        windows?.render(clamp01((start + width / 2) / (sectionHeight + width / 2 - height / 2)), steps)
+        windows?.render(clamp01((start + width / 2) / (sectionHeight + width / 2 - height / 2)))
         return
       }
       gsap.set(slow.value, { y: clamp01(start / trackHeight) * (-1.25 * height - slowHeight) })
       photo.value!.slide(frame, start / (height / 2), (y - sectionHeight + height) / height)
-      windows?.render(clamp01((y - 1.5 * height) / (sectionHeight - 1.5 * height)), steps)
+      windows?.render(clamp01((y - 1.5 * height) / (sectionHeight - 1.5 * height)))
     },
   }
 })
